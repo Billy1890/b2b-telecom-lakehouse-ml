@@ -8,19 +8,21 @@ from pyspark.sql import DataFrame, SparkSession, Window, functions as F
 from src.pipelines.bronze_ingest import load_config
 
 
-def build_dim_date(spark: SparkSession, start_date: str = "2023-01-01", end_date: str = "2027-06-01") -> DataFrame:
-    """Monthly calendar dimension covering historical window plus forecast horizon."""
+def build_dim_date(spark: SparkSession, start_date: str = "2023-01-01", end_date: str = "2027-06-30") -> DataFrame:
+    """Contiguous daily calendar dimension required for Power BI time intelligence."""
     return (
         spark.sql(
-            f"SELECT explode(sequence(to_date('{start_date}'), to_date('{end_date}'), interval 1 month)) AS month_date"
+            f"SELECT explode(sequence(to_date('{start_date}'), to_date('{end_date}'), interval 1 day)) AS full_date"
         )
-        .withColumn("date_key", F.date_format(F.col("month_date"), "yyyyMM").cast("int"))
-        .withColumn("year", F.year(F.col("month_date")))
-        .withColumn("quarter_num", F.quarter(F.col("month_date")))
+        .withColumn("date_key", F.date_format(F.col("full_date"), "yyyyMMdd").cast("int"))
+        .withColumn("month_date", F.trunc(F.col("full_date"), "MM"))
+        .withColumn("month_key", F.date_format(F.col("full_date"), "yyyyMM").cast("int"))
+        .withColumn("year", F.year(F.col("full_date")))
+        .withColumn("quarter_num", F.quarter(F.col("full_date")))
         .withColumn("quarter_label", F.concat(F.lit("Q"), F.col("quarter_num"), F.lit(" "), F.col("year")))
-        .withColumn("month_num", F.month(F.col("month_date")))
-        .withColumn("month_name", F.date_format(F.col("month_date"), "MMM"))
-        .withColumn("year_month", F.date_format(F.col("month_date"), "yyyy-MM"))
+        .withColumn("month_num", F.month(F.col("full_date")))
+        .withColumn("month_name", F.date_format(F.col("full_date"), "MMM"))
+        .withColumn("year_month", F.date_format(F.col("full_date"), "yyyy-MM"))
     )
 
 
