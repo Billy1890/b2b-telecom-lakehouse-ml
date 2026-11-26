@@ -432,7 +432,7 @@ def run_generator(env: str = "local", config_path: str = "configs/pipeline_confi
         ]
     ]
 
-parquet_opts = {
+    parquet_opts = {
         "index": False,
         "engine": "pyarrow",
         "coerce_timestamps": "us",
