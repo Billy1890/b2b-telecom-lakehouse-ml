@@ -1,0 +1,30 @@
+environment: local # "local" in VS Code, "databricks" inside Databricks Free Edition
+
+paths:
+  local:
+    raw: "data/raw"
+  databricks:
+    catalog: "workspace"
+    raw_volume: "/Volumes/workspace/default/b2b_raw_landing"
+    bronze_schema: "b2b_bronze"
+    silver_schema: "b2b_silver"
+    gold_schema: "b2b_gold"
+
+generator:
+  seed: 42
+  num_accounts: 15000
+  start_date: "2023-01-01"
+  end_date: "2026-10-01"
+  service_families:
+    - "Fiber_Dedicated"
+    - "Managed_SDWAN"
+    - "Enterprise_Voice"
+    - "Private_VPN"
+    - "Cloud_Interconnect"
+
+ml:
+  forecast_horizon_months: 6
+  loss_metric: "mae"
+  enforce_non_negative_targets: true
+  min_billing_floor_pct: 0.05
+  mlflow_experiment: "/Shared/b2b_revenue_forecasting"
