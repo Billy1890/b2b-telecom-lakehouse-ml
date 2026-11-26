@@ -432,9 +432,16 @@ def run_generator(env: str = "local", config_path: str = "configs/pipeline_confi
         ]
     ]
 
-    crm_accounts.to_parquet(out_dir / "raw_accounts.parquet", index=False)
-    billing.to_parquet(out_dir / "raw_monthly_billing.parquet", index=False)
-    service_requests.to_parquet(out_dir / "raw_service_requests.parquet", index=False)
+parquet_opts = {
+        "index": False,
+        "engine": "pyarrow",
+        "coerce_timestamps": "us",
+        "allow_truncated_timestamps": True,
+    }
+
+    crm_accounts.to_parquet(out_dir / "raw_accounts.parquet", **parquet_opts)
+    billing.to_parquet(out_dir / "raw_monthly_billing.parquet", **parquet_opts)
+    service_requests.to_parquet(out_dir / "raw_service_requests.parquet", **parquet_opts)
 
     print(f"[Stage 2 Complete] Output directory: {out_dir}")
     print(f"  - raw_accounts.parquet         : {len(crm_accounts):,} rows")
